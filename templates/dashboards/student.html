@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Student Dashboard{% endblock %}
+{% block content %}
+<div class="cards">
+  <div class="card">
+    <div class="title">Request Gate Pass</div>
+    <div class="hint">Send request directly to Warden</div>
+    <a class="btn primary" href="{% url 'create_gate_request' %}"><i class="fa fa-arrow-right"></i> Open</a>
+  </div>
+  <div class="card">
+    <div class="title">Request Leave Pass</div>
+    <div class="hint">Advisor → HOD → Warden</div>
+    <a class="btn primary" href="{% url 'create_leave_request' %}"><i class="fa fa-arrow-right"></i> Open</a>
+  </div>
+  <div class="card">
+    <div class="title">Download Receipt</div>
+    <div class="hint">Access approved QR receipts</div>
+    <a class="btn" href="{% url 'download_receipts' %}"><i class="fa fa-download"></i> Open</a>
+  </div>
+  <div class="card">
+    <div class="title">Leave History</div>
+    <div class="hint">Track your previous requests</div>
+    <a class="btn" href="{% url 'leave_history' %}"><i class="fa fa-clock"></i> Open</a>
+  </div>
+</div>
+{% endblock %}
+

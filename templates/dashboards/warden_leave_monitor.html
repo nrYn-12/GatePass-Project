@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+{% block title %}Student Leave Monitor{% endblock %}
+{% block content %}
+
+<style>
+/* Modern Glass Table Styling */
+.monitor-container {
+    width: 100%;
+    margin: 20px auto;
+}
+
+.monitor-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.monitor-title {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.filters-form {
+    display: flex;
+    gap: 10px;
+}
+
+.filter-select {
+    padding: 10px 15px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: var(--card-bg);
+    color: var(--text-color);
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    backdrop-filter: blur(10px);
+}
+
+.filter-btn {
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: none;
+    background: var(--primary-color);
+    color: white;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.filter-btn:hover {
+    background: var(--primary-hover);
+    transform: translateY(-2px);
+}
+
+.table-wrapper {
+    background: var(--card-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 1px;
+    overflow-x: auto;
+    box-shadow: var(--shadow-md);
+}
+
+.modern-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.modern-table th, .modern-table td {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.modern-table th {
+    background: rgba(0, 0, 0, 0.05);
+    font-weight: 600;
+    color: var(--text-color);
+    text-transform: uppercase;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+}
+
+[data-theme="dark"] .modern-table th {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.modern-table tr:last-child td {
+    border-bottom: none;
+}
+
+.modern-table tbody tr {
+    transition: background 0.2s ease;
+}
+
+.modern-table tbody tr:hover {
+    background: rgba(var(--primary-color-rgb), 0.05);
+}
+
+.badge {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.badge-normal {
+    background: rgba(76, 175, 80, 0.1);
+    color: #4CAF50;
+    border: 1px solid rgba(76, 175, 80, 0.2);
+}
+
+.badge-warning {
+    background: rgba(255, 152, 0, 0.1);
+    color: #FF9800;
+    border: 1px solid rgba(255, 152, 0, 0.2);
+}
+
+.badge-danger {
+    background: rgba(244, 67, 54, 0.1);
+    color: #F44336;
+    border: 1px solid rgba(244, 67, 54, 0.2);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(244, 67, 54, 0.4); }
+    70% { box-shadow: 0 0 0 6px rgba(244, 67, 54, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(244, 67, 54, 0); }
+}
+
+.empty-state {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-muted);
+}
+</style>
+
+<div class="monitor-container">
+    <div class="monitor-header">
+        <div class="monitor-title">Student Leave Monitor</div>
+        <form class="filters-form" method="GET">
+            <select name="department" class="filter-select">
+                <option value="">All Departments</option>
+                {% for dept in departments %}
+                <option value="{{ dept }}" {% if selected_dept == dept %}selected{% endif %}>{{ dept }}</option>
+                {% endfor %}
+            </select>
+            <select name="academic_year" class="filter-select">
+                <option value="">All Years</option>
+                {% for year in years %}
+                <option value="{{ year }}" {% if selected_year == year %}selected{% endif %}>{{ year }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="filter-btn"><i class="fa fa-filter"></i> Filter</button>
+            <a href="{% url 'warden_leave_monitor' %}" class="filter-btn" style="background: rgba(255, 255, 255, 0.1); color: white; border: 1px solid rgba(255, 255, 255, 0.2); text-decoration: none; padding: 0.5rem 1rem; border-radius: 8px; font-weight: 500; transition: all 0.3s ease;">Clear</a>
+        </form>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="modern-table">
+            <thead>
+                <tr>
+                    <th>Student Name</th>
+                    <th>Roll Number</th>
+                    <th>Department</th>
+                    <th>Room Number</th>
+                    <th>Total Leave Days</th>
+                    <th>Leave Days Taken This Month</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                <tr>
+                    <td style="font-weight: 500;">
+                        {% if student.profile_image %}
+                            <img src="{{ student.profile_image.url }}" alt="Profile" style="width: 30px; height: 30px; border-radius: 50%; object-fit: cover; vertical-align: middle; margin-right: 10px;">
+                        {% else %}
+                            <div style="width: 30px; height: 30px; border-radius: 50%; background: var(--border-color); display: inline-block; vertical-align: middle; margin-right: 10px; line-height: 30px; text-align: center;"><i class="fa fa-user" style="font-size: 14px;"></i></div>
+                        {% endif %}
+                        {{ student.get_full_name }}
+                    </td>
+                    <td>{{ student.roll_number|default:"-" }}</td>
+                    <td>{{ student.department|default:"-" }}</td>
+                    <td>{{ student.room_number|default:"-" }}</td>
+                    <td>
+                        <span class="badge 
+                            {% if student.total_approved_leaves > 5 %}badge-danger
+                            {% elif student.total_approved_leaves >= 3 %}badge-warning
+                            {% else %}badge-normal{% endif %}">
+                            {{ student.total_approved_leaves }} Days
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge 
+                            {% if student.leaves_this_month >= 3 %}badge-danger
+                            {% elif student.leaves_this_month == 2 %}badge-warning
+                            {% else %}badge-normal{% endif %}">
+                            {{ student.leaves_this_month }} Days
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6">
+                        <div class="empty-state">
+                            <i class="fa fa-info-circle" style="font-size: 24px; margin-bottom: 10px;"></i>
+                            <p>No students found for this filter criteria.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

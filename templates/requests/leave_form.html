@@ -1,0 +1,222 @@
+{% extends 'base.html' %}
+{% block title %}Leave Request{% endblock %}
+{% block content %}
+<div class="request-container">
+  <div class="page-header">
+    <h2><i class="fa fa-calendar-check"></i> Leave Request</h2>
+    <p>Working day leave flows through Advisor → HOD → Warden.</p>
+  </div>
+
+  {% if messages %}
+    <div class="alert-stack">
+      {% for message in messages %}
+        <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %}">
+          {% if message.tags == 'success' %}
+            <i class="fa fa-check-circle"></i>
+          {% elif message.tags == 'error' %}
+            <i class="fa fa-exclamation-circle"></i>
+          {% else %}
+            <i class="fa fa-info-circle"></i>
+          {% endif %}
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <form method="POST" class="request-form">
+    {% csrf_token %}
+    <div class="form-section">
+      <h3><i class="fa fa-info-circle"></i> Leave Details</h3>
+      <div class="form-group">
+        <label for="reason">Reason for Leave</label>
+        <textarea name="reason" id="reason" rows="3" class="form-input" placeholder="Explain your leave request" required>{{ request.POST.reason }}</textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="start_date">Start Date</label>
+          <input type="date" name="start_date" id="start_date" class="form-input" value="{{ request.POST.start_date }}" required>
+        </div>
+        <div class="form-group">
+          <label for="end_date">End Date</label>
+          <input type="date" name="end_date" id="end_date" class="form-input" value="{{ request.POST.end_date }}" required>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">
+        <i class="fa fa-paper-plane"></i> Submit to Advisor
+      </button>
+      <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+        <i class="fa fa-times"></i> Cancel
+      </a>
+    </div>
+  </form>
+</div>
+
+<style>
+.request-container {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.page-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.page-header h2 {
+  color: #00d4ff;
+  margin-bottom: 8px;
+  font-size: 2.2rem;
+}
+
+.page-header p {
+  color: #bfefff;
+  opacity: 0.8;
+  font-size: 1rem;
+}
+
+.request-form {
+  background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));
+  border: 1px solid rgba(0,212,255,.18);
+  border-radius: 16px;
+  padding: 26px;
+}
+
+.form-section {
+  background: rgba(0,212,255,.05);
+  border: 1px solid rgba(0,212,255,.1);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.form-section h3 {
+  color: #00d4ff;
+  margin-bottom: 16px;
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-group label {
+  color: #bfefff;
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+
+.form-input {
+  background: rgba(255,255,255,.1);
+  border: 1px solid rgba(0,212,255,.3);
+  border-radius: 8px;
+  padding: 12px 14px;
+  color: #e8f7ff;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: #00d4ff;
+  box-shadow: 0 0 0 3px rgba(0,212,255,.2);
+  background: rgba(255,255,255,.15);
+}
+
+.form-actions {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  border: none;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #00d4ff, #0099cc);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(0,212,255,.25);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: #bfefff;
+  border: 1px solid rgba(0,212,255,.4);
+}
+
+.btn-secondary:hover {
+  background: rgba(0,212,255,.1);
+  transform: translateY(-2px);
+}
+
+.alert-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.alert {
+  padding: 14px 16px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+}
+
+.alert-success {
+  background: rgba(34, 197, 94, 0.12);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  color: #22c55e;
+}
+
+.alert-error {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #ef4444;
+}
+
+.alert-info {
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  color: #60a5fa;
+}
+
+@media (max-width: 768px) {
+  .form-actions {
+    flex-direction: column;
+  }
+}
+</style>
+{% endblock %}

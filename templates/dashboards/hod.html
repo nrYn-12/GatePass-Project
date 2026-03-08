@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}HOD Dashboard{% endblock %}
+{% block content %}
+<div class="cards">
+  <div class="card">
+    <div class="title">Pending Leave Requests</div>
+    <div class="hint">Review advisor-approved requests</div>
+    <a class="btn primary" href="{% url 'hod_pending' %}"><i class="fa fa-clipboard-check"></i> Open</a>
+  </div>
+  <div class="card">
+    <div class="title">Department Students</div>
+    <div class="hint">View department students</div>
+    <a class="btn" href="{% url 'view_students' %}"><i class="fa fa-users"></i> View Students</a>
+  </div>
+  <div class="card">
+    <div class="title">Staff Directory</div>
+    <div class="hint">Manage advisors and wardens</div>
+    <a class="btn" href="{% url 'view_staff' %}"><i class="fa fa-people-group"></i> View Staff</a>
+  </div>
+  <div class="card">
+    <div class="title">Add Student</div>
+    <div class="hint">Add new student to department</div>
+    <a class="btn primary" href="{% url 'add_student' %}"><i class="fa fa-user-plus"></i> Add Student</a>
+  </div>
+  <div class="card">
+    <div class="title">Add Staff</div>
+    <div class="hint">Add advisors, HODs, and wardens</div>
+    <a class="btn primary" href="{% url 'add_staff' %}"><i class="fa fa-user-tie"></i> Add Staff</a>
+  </div>
+</div>
+{% endblock %}
+

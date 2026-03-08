@@ -1,0 +1,435 @@
+{% extends 'base.html' %}
+{% block title %}Download Receipts{% endblock %}
+{% block content %}
+<div class="receipts-container">
+  <div class="page-header">
+    <h2><i class="fa fa-download"></i> Download Receipts</h2>
+    <p>Access your approved QR receipts for gate passes and leave requests</p>
+  </div>
+
+  <div class="receipts-grid">
+    <!-- Gate Pass Receipts -->
+    <div class="receipt-section">
+      <h3><i class="fa fa-door-open"></i> Gate Pass Receipts</h3>
+      {% if gate_receipts %}
+        <div class="receipts-list">
+          {% for receipt in gate_receipts %}
+            <div class="receipt-card">
+            <div class="receipt-info">
+              <div class="receipt-header">
+                <h4>Gate Pass #{{ receipt.id }}</h4>
+                <span class="status-badge approved">Approved</span>
+              </div>
+              <div class="student-photo">
+                {% if user_obj.profile_image %}
+                  <img src="{{ user_obj.profile_image.url }}" alt="Student Photo" class="student-img">
+                {% else %}
+                  <div class="no-photo">
+                    <i class="fa fa-user"></i>
+                  </div>
+                {% endif %}
+              </div>
+              <div class="receipt-details">
+                <div class="detail-section">
+                  <h5>Student Information</h5>
+                  <p><strong>Name:</strong> {{ user_obj.get_full_name }}</p>
+                  <p><strong>Department:</strong> {{ user_obj.department }}</p>
+                  <p><strong>Roll Number:</strong> {{ user_obj.roll_number }}</p>
+                  <p><strong>Hostel:</strong> {{ user_obj.hostel_name }}</p>
+                  <p><strong>Room:</strong> {{ user_obj.room_number }}</p>
+                </div>
+                <div class="detail-section">
+                  <h5>Gate Pass Details</h5>
+                  <p><strong>Reason:</strong> {{ receipt.reason }}</p>
+                  <p><strong>Departure:</strong> {{ receipt.from_time|date:"M d, Y H:i" }}</p>
+                  <p><strong>Return:</strong> {{ receipt.to_time|date:"M d, Y H:i" }}</p>
+                  <p><strong>Warden:</strong> {{ user_obj.warden.get_full_name|default:"Not Assigned" }}</p>
+                  <p><strong>Approved:</strong> {{ receipt.created_at|date:"M d, Y H:i" }}</p>
+                </div>
+              </div>
+            </div>
+              <div class="receipt-actions">
+                <a href="{% url 'gate_receipt_pdf' receipt.id %}" class="btn btn-pdf">
+                  <i class="fa fa-file-download"></i> Download PDF
+                </a>
+                {% if receipt.qr_image %}
+                  <a href="{{ receipt.qr_image.url }}" download class="btn btn-download">
+                    <i class="fa fa-download"></i> Download QR
+                  </a>
+                  <a href="{{ receipt.qr_image.url }}" target="_blank" class="btn btn-view">
+                    <i class="fa fa-eye"></i> View
+                  </a>
+                {% else %}
+                  <button class="btn btn-download" disabled title="QR code not yet generated">
+                    <i class="fa fa-download"></i> QR Not Ready
+                  </button>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <i class="fa fa-door-open"></i>
+          <h4>No Gate Pass Receipts</h4>
+          <p>You don't have any approved gate pass receipts yet.</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Leave Request Receipts -->
+    <div class="receipt-section">
+      <h3><i class="fa fa-calendar-times"></i> Leave Request Receipts</h3>
+      {% if leave_receipts %}
+        <div class="receipts-list">
+          {% for receipt in leave_receipts %}
+            <div class="receipt-card">
+            <div class="receipt-info">
+              <div class="receipt-header">
+                <h4>Leave Request #{{ receipt.id }}</h4>
+                <span class="status-badge approved">Approved</span>
+              </div>
+              <div class="student-photo">
+                {% if user_obj.profile_image %}
+                  <img src="{{ user_obj.profile_image.url }}" alt="Student Photo" class="student-img">
+                {% else %}
+                  <div class="no-photo">
+                    <i class="fa fa-user"></i>
+                  </div>
+                {% endif %}
+              </div>
+              <div class="receipt-details">
+                <div class="detail-section">
+                  <h5>Student Information</h5>
+                  <p><strong>Name:</strong> {{ user_obj.get_full_name }}</p>
+                  <p><strong>Department:</strong> {{ user_obj.department }}</p>
+                  <p><strong>Roll Number:</strong> {{ user_obj.roll_number }}</p>
+                  <p><strong>Hostel:</strong> {{ user_obj.hostel_name }}</p>
+                  <p><strong>Room:</strong> {{ user_obj.room_number }}</p>
+                </div>
+                <div class="detail-section">
+                  <h5>Leave Details</h5>
+                  <p><strong>Reason:</strong> {{ receipt.reason }}</p>
+                  <p><strong>Start Date:</strong> {{ receipt.start_date|date:"M d, Y" }}</p>
+                  <p><strong>End Date:</strong> {{ receipt.end_date|date:"M d, Y" }}</p>
+                  <p><strong>Warden:</strong> {{ user_obj.warden.get_full_name|default:"Not Assigned" }}</p>
+                  <p><strong>Approved:</strong> {{ receipt.created_at|date:"M d, Y H:i" }}</p>
+                </div>
+              </div>
+            </div>
+              <div class="receipt-actions">
+                <a href="{% url 'leave_receipt_pdf' receipt.id %}" class="btn btn-pdf">
+                  <i class="fa fa-file-download"></i> Download PDF
+                </a>
+                {% if receipt.qr_image %}
+                  <a href="{{ receipt.qr_image.url }}" download class="btn btn-download">
+                    <i class="fa fa-download"></i> Download QR
+                  </a>
+                  <a href="{{ receipt.qr_image.url }}" target="_blank" class="btn btn-view">
+                    <i class="fa fa-eye"></i> View
+                  </a>
+                {% else %}
+                  <button class="btn btn-download" disabled title="QR code not yet generated">
+                    <i class="fa fa-download"></i> QR Not Ready
+                  </button>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <i class="fa fa-calendar-times"></i>
+          <h4>No Leave Receipts</h4>
+          <p>You don't have any approved leave request receipts yet.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="page-actions">
+    <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+      <i class="fa fa-arrow-left"></i> Back to Dashboard
+    </a>
+  </div>
+</div>
+
+<style>
+.receipts-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.page-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.page-header h2 {
+  color: #00d4ff;
+  margin-bottom: 10px;
+  font-size: 2.5rem;
+}
+
+.page-header p {
+  color: #bfefff;
+  opacity: 0.8;
+  font-size: 1.1rem;
+}
+
+.receipts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  margin-bottom: 40px;
+}
+
+.receipt-section {
+  background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));
+  border: 1px solid rgba(0,212,255,.18);
+  border-radius: 16px;
+  padding: 25px;
+}
+
+.receipt-section h3 {
+  color: #00d4ff;
+  margin-bottom: 20px;
+  font-size: 1.4rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 2px solid rgba(0,212,255,.2);
+  padding-bottom: 10px;
+}
+
+.receipts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.receipt-card {
+  background: rgba(0,212,255,.05);
+  border: 1px solid rgba(0,212,255,.15);
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  transition: all 0.3s ease;
+  gap: 20px;
+}
+
+.receipt-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 20px rgba(0,212,255,.1);
+  border-color: rgba(0,212,255,.3);
+}
+
+.receipt-info {
+  flex: 1;
+}
+
+.receipt-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.receipt-header h4 {
+  color: #e8f7ff;
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.status-badge {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.status-badge.approved {
+  background: rgba(34, 197, 94, 0.2);
+  color: #22c55e;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.receipt-details {
+  color: #bfefff;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.receipt-details p {
+  margin: 5px 0;
+}
+
+.receipt-details strong {
+  color: #9fe6ff;
+}
+
+.student-photo {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid rgba(0,212,255,.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.student-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.no-photo {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,212,255,.1);
+  color: rgba(0,212,255,.5);
+  font-size: 2rem;
+}
+
+.detail-section {
+  margin-bottom: 15px;
+}
+
+.detail-section h5 {
+  color: #00d4ff;
+  margin-bottom: 8px;
+  font-size: 1rem;
+  border-bottom: 1px solid rgba(0,212,255,.2);
+  padding-bottom: 5px;
+}
+
+.receipt-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-left: 20px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  border: none;
+  cursor: pointer;
+  font-size: 0.9rem;
+  text-align: center;
+  min-width: 120px;
+  justify-content: center;
+}
+
+.btn-download {
+  background: linear-gradient(135deg, #00d4ff, #0099cc);
+  color: white;
+}
+
+.btn-pdf {
+  background: linear-gradient(135deg, #6366f1, #4338ca);
+  color: white;
+}
+
+.btn-download:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0,212,255,.3);
+}
+
+.btn-pdf:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(99,102,241,.3);
+}
+
+.btn-view {
+  background: transparent;
+  color: #bfefff;
+  border: 1px solid rgba(0,212,255,.5);
+}
+
+.btn-view:hover {
+  background: rgba(0,212,255,.1);
+  transform: translateY(-2px);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: #bfefff;
+  border: 1px solid rgba(0,212,255,.5);
+  padding: 12px 24px;
+  font-size: 1rem;
+}
+
+.btn-secondary:hover {
+  background: rgba(0,212,255,.1);
+  transform: translateY(-2px);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: rgba(191,239,255,.6);
+}
+
+.empty-state i {
+  font-size: 3rem;
+  margin-bottom: 15px;
+  color: rgba(0,212,255,.3);
+}
+
+.empty-state h4 {
+  color: #9fe6ff;
+  margin-bottom: 10px;
+  font-size: 1.2rem;
+}
+
+.empty-state p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.page-actions {
+  text-align: center;
+  padding-top: 20px;
+  border-top: 1px solid rgba(0,212,255,.2);
+}
+
+@media (max-width: 768px) {
+  .receipts-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .receipt-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .receipt-actions {
+    margin-left: 0;
+    margin-top: 15px;
+    flex-direction: row;
+    justify-content: center;
+  }
+  
+  .btn {
+    min-width: 100px;
+  }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block title %}Manage Students{% endblock %}
+{% block content %}
+<h2 style="margin:0 0 14px 0">Manage Students</h2>
+
+{% if messages %}
+<div class="alert-stack">
+  {% for message in messages %}
+    <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %}">
+      {% if message.tags == 'success' %}
+        <i class="fa fa-check-circle"></i>
+      {% elif message.tags == 'error' %}
+        <i class="fa fa-exclamation-circle"></i>
+      {% else %}
+        <i class="fa fa-info-circle"></i>
+      {% endif %}
+      {{ message }}
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div style="display:flex; gap:12px; align-items:center; margin-bottom:16px; flex-wrap:wrap;">
+  <form method="GET" style="flex:1; min-width:200px; display:flex; gap:8px;">
+    <input type="text" name="search" value="{{ search_query }}" placeholder="Search by Register Number, Name..." 
+           style="flex:1; padding:10px 12px; border-radius:10px; border:1px solid rgba(0,212,255,.25); background:rgba(255,255,255,.03); color:#bfefff;" />
+    <button type="submit" class="btn" style="padding:10px 16px;"><i class="fa fa-search"></i></button>
+    {% if search_query %}
+    <a href="{% url 'admin_manage_students' %}" class="btn" style="padding:10px 16px;"><i class="fa fa-times"></i></a>
+    {% endif %}
+  </form>
+  <a class="btn primary" href="{% url 'add_student' %}"><i class="fa fa-plus"></i> Add New Student</a>
+  <form method="POST" action="{% url 'admin_upload_students' %}" enctype="multipart/form-data" style="display:inline;">
+    {% csrf_token %}
+    <input type="file" name="csv_file" accept=".csv" id="csv_file_students" style="display:none;" onchange="this.form.submit();" required>
+    <label for="csv_file_students" class="btn" style="cursor:pointer; margin:0;">
+      <i class="fa fa-file-arrow-up"></i> Upload Students File
+    </label>
+  </form>
+  <span class="chip">Connected successfully</span>
+  <span class="chip">{{ students|length }} total</span>
+</div>
+
+<table class="list">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Reg No</th>
+      <th>Department</th>
+      <th>Year</th>
+      <th>Phone</th>
+      <th>Room</th>
+      <th>Hostel</th>
+      <th style="text-align:right">Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for s in students %}
+    <tr>
+      <td>{{ s.get_full_name|default:s.username }}</td>
+      <td>{{ s.roll_number|default:"-" }}</td>
+      <td>{{ s.department|default:"-" }}</td>
+      <td>{{ s.academic_year|default:"-" }}</td>
+      <td>{{ s.phone_number|default:"-" }}</td>
+      <td>{{ s.room_number|default:"-" }}</td>
+      <td>{{ s.hostel_name|default:"-" }}</td>
+      <td style="text-align:right" class="actions">
+        <form method="POST" action="{% url 'admin_delete_user' s.id %}" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" class="btn danger" 
+                  onclick="return confirm('Are you sure you want to delete {{ s.get_full_name|default:s.username }}?');">
+            <i class="fa fa-trash"></i> Delete
+          </button>
+        </form>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="8" style="opacity:.7; text-align:center; padding:40px;">No students found{% if search_query %} matching "{{ search_query }}"{% endif %}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<style>
+.alert-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.alert {
+  padding: 14px 16px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+}
+
+.alert-success {
+  background: rgba(34, 197, 94, 0.12);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  color: #22c55e;
+}
+
+.alert-error {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #ef4444;
+}
+
+.alert-info {
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  color: #60a5fa;
+}
+</style>
+{% endblock %}
+

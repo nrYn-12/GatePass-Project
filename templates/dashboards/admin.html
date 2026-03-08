@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="cards">
+  <div class="card">
+    <div class="title">Manage Students</div>
+    <div class="hint">Add, search, import, and remove students</div>
+    <a class="btn primary" href="{% url 'admin_manage_students' %}"><i class="fa fa-users"></i> Open</a>
+  </div>
+  <div class="card">
+    <div class="title">Manage Advisors</div>
+    <div class="hint">Create and manage advisor accounts</div>
+    <a class="btn primary" href="{% url 'admin_manage_advisors' %}"><i class="fa fa-user-tie"></i> Open</a>
+  </div>
+  <div class="card">
+    <div class="title">Manage HOD</div>
+    <div class="hint">Manage HOD accounts</div>
+    <a class="btn primary" href="{% url 'admin_manage_hods' %}"><i class="fa fa-user-shield"></i> Open</a>
+  </div>
+  <div class="card">
+    <div class="title">Manage Wardens</div>
+    <div class="hint">Manage wardens and hostels</div>
+    <a class="btn primary" href="{% url 'admin_manage_wardens' %}"><i class="fa fa-user-lock"></i> Open</a>
+  </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block title %}Manage HODs{% endblock %}
+{% block content %}
+<h2 style="margin:0 0 14px 0">Manage HODs</h2>
+
+{% if messages %}
+<div class="alert-stack">
+  {% for message in messages %}
+    <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %}">
+      {% if message.tags == 'success' %}
+        <i class="fa fa-check-circle"></i>
+      {% elif message.tags == 'error' %}
+        <i class="fa fa-exclamation-circle"></i>
+      {% else %}
+        <i class="fa fa-info-circle"></i>
+      {% endif %}
+      {{ message }}
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div style="display:flex; gap:12px; align-items:center; margin-bottom:16px; flex-wrap:wrap;">
+  <form method="GET" style="flex:1; min-width:200px; display:flex; gap:8px;">
+    <input type="text" name="search" value="{{ search_query }}" placeholder="Search by Name, Email, Department..." 
+           style="flex:1; padding:10px 12px; border-radius:10px; border:1px solid rgba(0,212,255,.25); background:rgba(255,255,255,.03); color:#bfefff;" />
+    <button type="submit" class="btn" style="padding:10px 16px;"><i class="fa fa-search"></i></button>
+    {% if search_query %}
+    <a href="{% url 'admin_manage_hods' %}" class="btn" style="padding:10px 16px;"><i class="fa fa-times"></i></a>
+    {% endif %}
+  </form>
+  <a class="btn primary" href="{% url 'add_staff' %}"><i class="fa fa-plus"></i> Add New HOD</a>
+  <form method="POST" action="{% url 'admin_upload_staff' 'hod' %}" enctype="multipart/form-data" style="display:inline;">
+    {% csrf_token %}
+    <input type="file" name="csv_file" accept=".csv" id="csv_file_hods" style="display:none;" onchange="this.form.submit();" required>
+    <label for="csv_file_hods" class="btn" style="cursor:pointer; margin:0;">
+      <i class="fa fa-file-arrow-up"></i> Upload HODs File
+    </label>
+  </form>
+  <span class="chip">Connected successfully</span>
+  <span class="chip">{{ hods|length }} total</span>
+</div>
+
+<table class="list">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Email</th>
+      <th>Department</th>
+      <th style="text-align:right">Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for h in hods %}
+    <tr>
+      <td>{{ h.get_full_name|default:h.username }}</td>
+      <td>{{ h.email|default:"-" }}</td>
+      <td>{{ h.department|default:"-" }}</td>
+      <td style="text-align:right" class="actions">
+        <form method="POST" action="{% url 'admin_delete_user' h.id %}" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" class="btn danger" 
+                  onclick="return confirm('Are you sure you want to delete {{ h.get_full_name|default:h.username }}?');">
+            <i class="fa fa-trash"></i> Delete
+          </button>
+        </form>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4" style="opacity:.7; text-align:center; padding:40px;">No HODs found{% if search_query %} matching "{{ search_query }}"{% endif %}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<style>
+.alert-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.alert {
+  padding: 14px 16px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+}
+
+.alert-success {
+  background: rgba(34, 197, 94, 0.12);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  color: #22c55e;
+}
+
+.alert-error {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #ef4444;
+}
+
+.alert-info {
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  color: #60a5fa;
+}
+</style>
+{% endblock %}

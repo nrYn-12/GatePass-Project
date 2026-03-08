@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+{% block title %}HOD Queue{% endblock %}
+{% block content %}
+<div class="pending-container">
+  <div class="page-header">
+    <h2><i class="fa fa-user-graduate"></i> Pending Leave Requests</h2>
+    <p>Advisor approved requests awaiting department verification.</p>
+  </div>
+
+  <div class="table-card">
+    {% if items %}
+    <table class="styled-table">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Reason</th>
+          <th>From</th>
+          <th>To</th>
+          <th style="text-align:right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in items %}
+        <tr>
+          <td>
+            <div class="student-cell">
+              <span class="name">{{ r.student.get_full_name|default:r.student.username }}</span>
+              <small>{{ r.student.roll_number|default:"Reg No Pending" }}</small>
+            </div>
+          </td>
+          <td>{{ r.reason }}</td>
+          <td>{{ r.start_date|date:"M d, Y" }}</td>
+          <td>{{ r.end_date|date:"M d, Y" }}</td>
+          <td class="actions">
+            <a class="btn primary" href="{% url 'hod_leave_action' r.id %}?action=approve"><i class="fa fa-check"></i> Approve</a>
+            <a class="btn danger" href="{% url 'hod_leave_action' r.id %}?action=reject"><i class="fa fa-times"></i> Reject</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <i class="fa fa-circle-check"></i>
+      <h3>No Requests Waiting</h3>
+      <p>All advisor approved requests have been processed.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<style>
+.pending-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.page-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.page-header h2 {
+  color: #00d4ff;
+  margin-bottom: 8px;
+  font-size: 2.2rem;
+}
+
+.page-header p {
+  color: #bfefff;
+  opacity: 0.8;
+}
+
+.table-card {
+  background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));
+  border: 1px solid rgba(0,212,255,.18);
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: 0 12px 28px rgba(0,212,255,.1);
+}
+
+.styled-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: #e8f7ff;
+}
+
+.styled-table thead th {
+  background: rgba(0,212,255,.08);
+  padding: 14px 16px;
+  text-align: left;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #9fe6ff;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.styled-table tbody tr {
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  transition: transform 0.25s ease, background 0.25s ease;
+}
+
+.styled-table tbody tr:hover {
+  transform: translateY(-2px);
+  background: rgba(0,212,255,.06);
+}
+
+.styled-table td {
+  padding: 14px 16px;
+  vertical-align: middle;
+  font-size: 0.95rem;
+}
+
+.student-cell {
+  display: flex;
+  flex-direction: column;
+}
+
+.student-cell .name {
+  font-weight: 600;
+  color: #e8f7ff;
+}
+
+.student-cell small {
+  color: rgba(191,239,255,.65);
+  font-size: 0.75rem;
+}
+
+.actions {
+  text-align: right;
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 600;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border: none;
+  cursor: pointer;
+}
+
+.btn.primary {
+  background: linear-gradient(135deg, #00d4ff, #00a2e1);
+  color: #fff;
+}
+
+.btn.primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(0,212,255,.25);
+}
+
+.btn.danger {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #f87171;
+}
+
+.btn.danger:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(248,113,113,.25);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: rgba(191,239,255,.7);
+}
+
+.empty-state i {
+  font-size: 3rem;
+  margin-bottom: 14px;
+  color: rgba(0,212,255,.35);
+}
+
+.empty-state h3 {
+  color: #9fe6ff;
+  margin-bottom: 8px;
+}
+
+@media (max-width: 768px) {
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+</style>
+{% endblock %}

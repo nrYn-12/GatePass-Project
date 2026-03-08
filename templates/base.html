@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}HMS{% endblock %}</title>
+  <link rel="icon" type="image/webp" href="/static/ESEC%20Logo.webp">
+  <link rel="stylesheet" href="/static/css/main.css?v=3">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+  <!-- Global Animated Background -->
+  <div class="animated-bg"></div>
+  <div class="floating-shapes">
+    <div class="shape s1"></div>
+    <div class="shape s2"></div>
+    <div class="shape s3"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand"><i class="fas fa-building-user"></i> HMS</div>
+    <nav>
+      <a href="{% url 'dashboard' %}">Dashboard</a>
+      <a href="{% url 'edit_profile' %}">Profile</a>
+      <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+        <i class="fas fa-moon"></i>
+      </button>
+      <a href="{% url 'logout' %}">Logout</a>
+      <img class="avatar" src="{% if user_obj and user_obj.profile_image %}{{ user_obj.profile_image.url }}{% else %}/static/css/avatar.png{% endif %}" alt="avatar"/>
+    </nav>
+  </header>
+  
+  <main class="page">{% block content %}{% endblock %}</main>
+  <footer class="footer">Smart Hostel Leave & Gate Pass System</footer>
+
+  <!-- Theme Toggle Script -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const themeToggle = document.getElementById('theme-toggle');
+      const htmlTag = document.documentElement;
+      const icon = themeToggle.querySelector('i');
+
+      // Check LocalStorage
+      const currentTheme = localStorage.getItem('theme') || 'dark';
+      htmlTag.setAttribute('data-theme', currentTheme);
+      updateIcon(currentTheme);
+
+      themeToggle.addEventListener('click', () => {
+        const newTheme = htmlTag.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        htmlTag.setAttribute('data-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+        updateIcon(newTheme);
+      });
+
+      function updateIcon(theme) {
+        if (theme === 'dark') {
+          icon.className = 'fas fa-sun'; // Show sun to indicate switching to light
+        } else {
+          icon.className = 'fas fa-moon'; // Show moon to indicate switching to dark
+        }
+      }
+    });
+  </script>
+</body>
+</html>

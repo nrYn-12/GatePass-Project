@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Warden Dashboard{% endblock %}
+{% block content %}
+<div class="cards">
+  <div class="card">
+    <div class="title">Gate Pass Requests</div>
+    <div class="hint">Approve or reject gate passes</div>
+    <a class="btn primary" href="{% url 'warden_gate_pending' %}"><i class="fa fa-door-open"></i> Open</a>
+  </div>
+  <div class="card">
+    <div class="title">Leave Requests</div>
+    <div class="hint">Final approval stage</div>
+    <a class="btn" href="{% url 'warden_leave_pending' %}"><i class="fa fa-file"></i> Open</a>
+  </div>
+  <div class="card">
+    <div class="title">Hostel Students</div>
+    <div class="hint">View students in your hostel</div>
+    <a class="btn" href="{% url 'view_students' %}"><i class="fa fa-users"></i> View Students</a>
+  </div>
+  <div class="card">
+    <div class="title">Add Student</div>
+    <div class="hint">Add new student to hostel</div>
+    <a class="btn primary" href="{% url 'add_student' %}"><i class="fa fa-user-plus"></i> Add Student</a>
+  </div>
+  <div class="card">
+    <div class="title">Student Leave Monitor</div>
+    <div class="hint">Monitor student leave usage (Leaves > 5)</div>
+    <a class="btn" href="{% url 'warden_leave_monitor' %}"><i class="fa fa-chart-bar"></i> Monitor</a>
+  </div>
+</div>
+{% endblock %}
+

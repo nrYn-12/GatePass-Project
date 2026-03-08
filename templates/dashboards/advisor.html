@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Advisor Dashboard{% endblock %}
+{% block content %}
+<div class="cards">
+  <div class="card">
+    <div class="title">Pending Leave Requests</div>
+    <div class="hint">Approve or reject student requests</div>
+    <a class="btn primary" href="{% url 'advisor_pending' %}"><i class="fa fa-clipboard-check"></i> Open</a>
+  </div>
+  <div class="card">
+    <div class="title">Students</div>
+    <div class="hint">View your students list</div>
+    <a class="btn" href="{% url 'view_students' %}"><i class="fa fa-users"></i> View Students</a>
+  </div>
+  <div class="card">
+    <div class="title">Add Student</div>
+    <div class="hint">Add new student to your list</div>
+    <a class="btn primary" href="{% url 'add_student' %}"><i class="fa fa-user-plus"></i> Add Student</a>
+  </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,56 @@
+/* Global Reset and Font */
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', 'Poppins', sans-serif; }
+body { display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow: hidden; position: relative; background-color: #0b0f19; }
+body::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: url('../2_ADMIN.jpg') no-repeat center center/cover; animation: bgAnimation 25s infinite alternate ease-in-out; z-index: 0; filter: brightness(0.5); }
+@keyframes bgAnimation { 0% { transform: scale(1); } 100% { transform: scale(1.15); } }
+.container { width: 100%; max-width: 420px; padding: 20px; position: relative; z-index: 10; animation: slideUpFade 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+@keyframes slideUpFade {
+  0% { opacity: 0; transform: translateY(30px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.form-box { background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-radius: 24px; padding: 40px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), inset 0 0 15px rgba(0, 212, 255, 0.15); border: 1px solid rgba(0, 212, 255, 0.3); transition: all 0.5s ease; }
+.form-box:hover { box-shadow: 0 15px 50px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(0, 212, 255, 0.2); border-color: rgba(0, 212, 255, 0.5); }
+.glow-text { color: #00d4ff; text-align: center; margin-bottom: 35px; font-family: 'Cinzel', serif; font-weight: 700; letter-spacing: 3px; text-shadow: 0 0 15px rgba(0, 212, 255, 0.6); font-size: 26px; }
+
+.input-group { position: relative; margin-bottom: 35px; }
+.input-group label { position: absolute; top: 15px; left: 0; color: rgba(232, 247, 255, 0.6); font-size: 15px; pointer-events: none; transition: 0.3s cubic-bezier(0.16, 1, 0.3, 1); padding: 0; z-index: 3; }
+.input-field { width: 100%; padding: 12px 0 10px 0; font-size: 15px; color: #e8f7ff; background: transparent; border: none; border-bottom: 1px solid rgba(255, 255, 255, 0.2); outline: none; transition: 0.3s; -webkit-appearance: none; appearance: none; cursor:text; position: relative; z-index: 2; }
+.input-field.input-select { cursor: pointer; padding-right:30px; }
+.input-field option { background: #0b0f19; color: #e8f7ff; }
+.input-field:focus ~ label, .input-field:valid ~ label, .input-field.has-value ~ label { top: -20px; font-size: 12px; color: #00d4ff; font-weight: 500; letter-spacing: 0.5px; text-shadow: 0 0 10px rgba(0, 212, 255, 0.3); }
+.glow-line { position: absolute; bottom: 0; left: 0; width: 0; height: 2px; background: linear-gradient(90deg, transparent, #00d4ff, transparent); transition: 0.4s cubic-bezier(0.16, 1, 0.3, 1); z-index: 1; opacity:0; }
+.input-field:focus ~ .glow-line, .input-field:valid ~ .glow-line, .input-field.has-value ~ .glow-line { width: 100%; opacity:1; box-shadow: 0 0 15px rgba(0, 212, 255, 0.8); }
+
+.password-group { position: relative; }
+.password-toggle { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); color: rgba(232, 247, 255, 0.5); cursor: pointer; z-index: 3; padding: 5px; transition: color 0.3s; }
+.password-toggle:hover { color: #00d4ff; text-shadow: 0 0 8px rgba(0, 212, 255, 0.5); }
+
+.login-btn { width: 100%; padding: 14px 0; background: rgba(0, 212, 255, 0.1); border: 1px solid rgba(0, 212, 255, 0.6); border-radius: 12px; color: #00d4ff; font-size: 16px; font-weight: 600; letter-spacing: 1.5px; cursor: pointer; transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); position: relative; overflow: hidden; font-family: 'Inter', sans-serif; margin-top: 15px; }
+.login-btn span { position: relative; z-index: 1; }
+.btn-glow { position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.3), rgba(0, 212, 255, 0.5), rgba(0, 212, 255, 0.3), transparent); transition: left 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+.login-btn:hover .btn-glow { left: 100%; }
+.login-btn:hover { background: rgba(0, 212, 255, 0.2); box-shadow: 0 10px 30px rgba(0, 212, 255, 0.25); transform: translateY(-3px); color: #fff; border-color:#00d4ff;}
+.login-btn:active { transform: translateY(0) scale(0.98); }
+
+.forgot-password {
+  text-align: center;
+  margin-top: 20px;
+}
+
+.forgot-link {
+  color: rgba(0, 212, 255, 0.7);
+  text-decoration: none;
+  font-size: 14px;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.forgot-link:hover {
+  color: #00d4ff;
+  text-shadow: 0 0 5px rgba(0, 212, 255, 0.7);
+  transform: translateY(-2px);
+}

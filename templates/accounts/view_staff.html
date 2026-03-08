@@ -1,0 +1,329 @@
+{% extends 'base.html' %}
+{% block title %}Staff Directory{% endblock %}
+{% block content %}
+<div class="staff-container">
+  <div class="page-header">
+    <h2><i class="fa fa-people-group"></i> Staff Directory</h2>
+    <p>Overview of advisors, wardens and heads of department</p>
+  </div>
+
+  <div class="staff-grid">
+    <div class="staff-section">
+      <div class="section-header">
+        <h3><i class="fa fa-user-tie"></i> Advisors</h3>
+        <span class="badge">{{ advisors|length }}</span>
+      </div>
+      {% if advisors %}
+        <div class="card-list">
+          {% for advisor in advisors %}
+            <div class="staff-card">
+              <div class="avatar">
+                {% if advisor.profile_image %}
+                  <img src="{{ advisor.profile_image.url }}" alt="{{ advisor.get_full_name }}">
+                {% else %}
+                  <i class="fa fa-user"></i>
+                {% endif %}
+              </div>
+              <div class="details">
+                <h4>{{ advisor.get_full_name }}</h4>
+                <p>{{ advisor.email }}</p>
+                <div class="meta">
+                  <span><i class="fa fa-building"></i> {{ advisor.department|default:"Department pending" }}</span>
+                  <span><i class="fa fa-phone"></i> {{ advisor.phone_number|default:"Not Provided" }}</span>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <i class="fa fa-user-tie"></i>
+          <p>No advisors registered yet.</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="staff-section">
+      <div class="section-header">
+        <h3><i class="fa fa-user-shield"></i> Wardens</h3>
+        <span class="badge">{{ wardens|length }}</span>
+      </div>
+      {% if wardens %}
+        <div class="card-list">
+          {% for warden in wardens %}
+            <div class="staff-card">
+              <div class="avatar">
+                {% if warden.profile_image %}
+                  <img src="{{ warden.profile_image.url }}" alt="{{ warden.get_full_name }}">
+                {% else %}
+                  <i class="fa fa-user"></i>
+                {% endif %}
+              </div>
+              <div class="details">
+                <h4>{{ warden.get_full_name }}</h4>
+                <p>{{ warden.email }}</p>
+                <div class="meta">
+                  <span><i class="fa fa-building"></i> {{ warden.assigned_hostel|default:"Hostel not assigned" }}</span>
+                  <span><i class="fa fa-layer-group"></i> {{ warden.assigned_floor|default:"Floor not assigned" }}</span>
+                  <span><i class="fa fa-phone"></i> {{ warden.phone_number|default:"Not Provided" }}</span>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <i class="fa fa-user-shield"></i>
+          <p>No wardens registered yet.</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="staff-section">
+      <div class="section-header">
+        <h3><i class="fa fa-user-graduate"></i> HODs</h3>
+        <span class="badge">{{ hods|length }}</span>
+      </div>
+      {% if hods %}
+        <div class="card-list">
+          {% for hod in hods %}
+            <div class="staff-card">
+              <div class="avatar">
+                {% if hod.profile_image %}
+                  <img src="{{ hod.profile_image.url }}" alt="{{ hod.get_full_name }}">
+                {% else %}
+                  <i class="fa fa-user"></i>
+                {% endif %}
+              </div>
+              <div class="details">
+                <h4>{{ hod.get_full_name }}</h4>
+                <p>{{ hod.email }}</p>
+                <div class="meta">
+                  <span><i class="fa fa-building"></i> {{ hod.department|default:"Department pending" }}</span>
+                  <span><i class="fa fa-phone"></i> {{ hod.phone_number|default:"Not Provided" }}</span>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <i class="fa fa-user-graduate"></i>
+          <p>No HODs registered yet.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <a href="{% url 'add_staff' %}" class="btn btn-primary">
+      <i class="fa fa-user-plus"></i> Add Staff Member
+    </a>
+    <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+      <i class="fa fa-arrow-left"></i> Back to Dashboard
+    </a>
+  </div>
+</div>
+
+<style>
+.staff-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.page-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.page-header h2 {
+  color: #00d4ff;
+  margin-bottom: 10px;
+  font-size: 2.5rem;
+}
+
+.page-header p {
+  color: #bfefff;
+  opacity: 0.8;
+  font-size: 1.1rem;
+}
+
+.staff-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 22px;
+  margin-bottom: 30px;
+}
+
+.staff-section {
+  background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));
+  border: 1px solid rgba(0,212,255,.18);
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(0,212,255,.2);
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+}
+
+.section-header h3 {
+  color: #00d4ff;
+  font-size: 1.3rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.badge {
+  background: rgba(0,212,255,.15);
+  border: 1px solid rgba(0,212,255,.3);
+  padding: 4px 12px;
+  border-radius: 999px;
+  color: #9fe6ff;
+  font-size: 0.85rem;
+}
+
+.card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.staff-card {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  background: rgba(0,212,255,.05);
+  border: 1px solid rgba(0,212,255,.12);
+  border-radius: 12px;
+  padding: 16px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.staff-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px rgba(0,212,255,.12);
+  border-color: rgba(0,212,255,.3);
+}
+
+.avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid rgba(0,212,255,.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(0,212,255,.6);
+  font-size: 1.4rem;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.details h4 {
+  color: #e8f7ff;
+  margin: 0 0 4px 0;
+  font-size: 1.05rem;
+}
+
+.details p {
+  color: rgba(191,239,255,.7);
+  margin: 0 0 8px 0;
+  font-size: 0.9rem;
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: #bfefff;
+}
+
+.meta span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 10px;
+  color: rgba(191,239,255,.6);
+}
+
+.empty-state i {
+  font-size: 2.4rem;
+  display: block;
+  margin-bottom: 12px;
+  color: rgba(0,212,255,.3);
+}
+
+.page-footer {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 24px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  border: none;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #00d4ff, #0099cc);
+  color: white;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(0,212,255,.3);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: #bfefff;
+  border: 1px solid rgba(0,212,255,.4);
+}
+
+.btn-secondary:hover {
+  background: rgba(0,212,255,.1);
+  transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+  .staff-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .staff-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .meta {
+    width: 100%;
+  }
+}
+</style>
+{% endblock %}
+

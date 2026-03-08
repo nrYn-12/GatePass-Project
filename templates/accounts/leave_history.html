@@ -1,0 +1,453 @@
+{% extends 'base.html' %}
+{% block title %}Leave History{% endblock %}
+{% block content %}
+<div class="history-container">
+  <div class="page-header">
+    <h2><i class="fa fa-history"></i> Leave History</h2>
+    <p>Track all your leave requests and their current status</p>
+  </div>
+
+  <div class="filters">
+    <div class="filter-group">
+      <label for="status-filter">Filter by Status:</label>
+      <select id="status-filter" class="filter-select">
+        <option value="all">All Requests</option>
+        <option value="pending">Pending</option>
+        <option value="approved">Approved</option>
+        <option value="rejected">Rejected</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="requests-list">
+    {% if leave_requests %}
+      {% for request in leave_requests %}
+        <div class="request-card" data-status="{{ request.warden_status }}">
+          <div class="request-header">
+            <div class="request-info">
+              <h3>Leave Request #{{ request.id }}</h3>
+              <span class="request-date">{{ request.created_at|date:"M d, Y H:i" }}</span>
+            </div>
+            <div class="status-indicators">
+              <div class="status-item {% if request.advisor_status == 'approved' %}approved{% elif request.advisor_status == 'rejected' %}rejected{% else %}pending{% endif %}">
+                <i class="fa fa-user-tie"></i>
+                <span>Advisor</span>
+                <small>{{ request.advisor_status|title }}</small>
+              </div>
+              <div class="status-item {% if request.hod_status == 'approved' %}approved{% elif request.hod_status == 'rejected' %}rejected{% else %}pending{% endif %}">
+                <i class="fa fa-user-graduate"></i>
+                <span>HOD</span>
+                <small>{{ request.hod_status|title }}</small>
+              </div>
+              <div class="status-item {% if request.warden_status == 'approved' %}approved{% elif request.warden_status == 'rejected' %}rejected{% else %}pending{% endif %}">
+                <i class="fa fa-user-shield"></i>
+                <span>Warden</span>
+                <small>{{ request.warden_status|title }}</small>
+              </div>
+            </div>
+          </div>
+          
+          <div class="request-details">
+            <div class="detail-row">
+              <div class="detail-item">
+                <label>Reason:</label>
+                <span>{{ request.reason }}</span>
+              </div>
+            </div>
+            <div class="detail-row">
+              <div class="detail-item">
+                <label>Start Date:</label>
+                <span>{{ request.start_date|date:"M d, Y" }}</span>
+              </div>
+              <div class="detail-item">
+                <label>End Date:</label>
+                <span>{{ request.end_date|date:"M d, Y" }}</span>
+              </div>
+              <div class="detail-item">
+                <label>Duration:</label>
+                <span>{{ request.start_date|timesince:request.end_date }}</span>
+              </div>
+            </div>
+          </div>
+
+          {% if request.warden_status == 'approved' and request.qr_image %}
+            <div class="request-actions">
+              <a href="{% url 'leave_receipt_pdf' request.id %}" class="btn btn-pdf">
+                <i class="fa fa-file-download"></i> Download PDF
+              </a>
+              <a href="{{ request.qr_image.url }}" download class="btn btn-download">
+                <i class="fa fa-download"></i> Download Receipt
+              </a>
+              <a href="{{ request.qr_image.url }}" target="_blank" class="btn btn-view">
+                <i class="fa fa-eye"></i> View QR
+              </a>
+            </div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state">
+        <i class="fa fa-calendar-times"></i>
+        <h3>No Leave Requests</h3>
+        <p>You haven't submitted any leave requests yet.</p>
+        <a href="{% url 'create_leave_request' %}" class="btn btn-primary">
+          <i class="fa fa-plus"></i> Submit Leave Request
+        </a>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="page-actions">
+    <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+      <i class="fa fa-arrow-left"></i> Back to Dashboard
+    </a>
+  </div>
+</div>
+
+<style>
+.history-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.page-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.page-header h2 {
+  color: #00d4ff;
+  margin-bottom: 10px;
+  font-size: 2.5rem;
+}
+
+.page-header p {
+  color: #bfefff;
+  opacity: 0.8;
+  font-size: 1.1rem;
+}
+
+.filters {
+  background: rgba(0,212,255,.05);
+  border: 1px solid rgba(0,212,255,.15);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 30px;
+}
+
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.filter-group label {
+  color: #bfefff;
+  font-weight: 500;
+}
+
+.filter-select {
+  background: rgba(255,255,255,.1);
+  border: 1px solid rgba(0,212,255,.3);
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: #e8f7ff;
+  font-size: 0.9rem;
+  min-width: 150px;
+}
+
+.filter-select:focus {
+  outline: none;
+  border-color: #00d4ff;
+  box-shadow: 0 0 0 3px rgba(0,212,255,.2);
+}
+
+.requests-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.request-card {
+  background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));
+  border: 1px solid rgba(0,212,255,.18);
+  border-radius: 16px;
+  padding: 25px;
+  transition: all 0.3s ease;
+}
+
+.request-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 20px rgba(0,212,255,.1);
+  border-color: rgba(0,212,255,.3);
+}
+
+.request-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.request-info h3 {
+  color: #e8f7ff;
+  margin: 0 0 5px 0;
+  font-size: 1.3rem;
+}
+
+.request-date {
+  color: rgba(191,239,255,.6);
+  font-size: 0.9rem;
+}
+
+.status-indicators {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.status-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 15px;
+  border-radius: 8px;
+  background: rgba(0,212,255,.05);
+  border: 1px solid rgba(0,212,255,.2);
+  min-width: 80px;
+  text-align: center;
+}
+
+.status-item i {
+  font-size: 1.2rem;
+  margin-bottom: 5px;
+}
+
+.status-item span {
+  color: #bfefff;
+  font-size: 0.8rem;
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+
+.status-item small {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.status-item.approved {
+  background: rgba(34, 197, 94, 0.1);
+  border-color: rgba(34, 197, 94, 0.3);
+  color: #22c55e;
+}
+
+.status-item.approved i,
+.status-item.approved span {
+  color: #22c55e;
+}
+
+.status-item.rejected {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.3);
+  color: #ef4444;
+}
+
+.status-item.rejected i,
+.status-item.rejected span {
+  color: #ef4444;
+}
+
+.status-item.pending {
+  background: rgba(245, 158, 11, 0.1);
+  border-color: rgba(245, 158, 11, 0.3);
+  color: #f59e0b;
+}
+
+.status-item.pending i,
+.status-item.pending span {
+  color: #f59e0b;
+}
+
+.request-details {
+  margin-bottom: 20px;
+}
+
+.detail-row {
+  display: flex;
+  gap: 30px;
+  margin-bottom: 15px;
+  flex-wrap: wrap;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 150px;
+}
+
+.detail-item label {
+  color: #9fe6ff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.detail-item span {
+  color: #e8f7ff;
+  font-size: 0.9rem;
+}
+
+.request-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  padding-top: 15px;
+  border-top: 1px solid rgba(0,212,255,.2);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  border: none;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.btn-download {
+  background: linear-gradient(135deg, #00d4ff, #0099cc);
+  color: white;
+}
+
+.btn-download:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0,212,255,.3);
+}
+
+.btn-view {
+  background: transparent;
+  color: #bfefff;
+  border: 1px solid rgba(0,212,255,.5);
+}
+
+.btn-view:hover {
+  background: rgba(0,212,255,.1);
+  transform: translateY(-2px);
+}
+
+.btn-pdf {
+  background: linear-gradient(135deg, #6366f1, #4338ca);
+  color: white;
+}
+
+.btn-pdf:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(99,102,241,.3);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #00d4ff, #0099cc);
+  color: white;
+  padding: 12px 24px;
+  font-size: 1rem;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0,212,255,.3);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: #bfefff;
+  border: 1px solid rgba(0,212,255,.5);
+  padding: 12px 24px;
+  font-size: 1rem;
+}
+
+.btn-secondary:hover {
+  background: rgba(0,212,255,.1);
+  transform: translateY(-2px);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: rgba(191,239,255,.6);
+}
+
+.empty-state i {
+  font-size: 4rem;
+  margin-bottom: 20px;
+  color: rgba(0,212,255,.3);
+}
+
+.empty-state h3 {
+  color: #9fe6ff;
+  margin-bottom: 10px;
+  font-size: 1.5rem;
+}
+
+.empty-state p {
+  margin: 0 0 20px 0;
+  font-size: 1rem;
+}
+
+.page-actions {
+  text-align: center;
+  padding-top: 20px;
+  border-top: 1px solid rgba(0,212,255,.2);
+}
+
+.hidden {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .request-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .status-indicators {
+    justify-content: center;
+  }
+  
+  .detail-row {
+    flex-direction: column;
+    gap: 15px;
+  }
+  
+  .request-actions {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+}
+</style>
+
+<script>
+document.getElementById('status-filter').addEventListener('change', function() {
+  const filter = this.value;
+  const cards = document.querySelectorAll('.request-card');
+  
+  cards.forEach(card => {
+    if (filter === 'all' || card.dataset.status === filter) {
+      card.classList.remove('hidden');
+    } else {
+      card.classList.add('hidden');
+    }
+  });
+});
+</script>
+{% endblock %}

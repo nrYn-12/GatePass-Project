@@ -1,0 +1,349 @@
+{% extends 'base.html' %}
+{% block title %}Edit Student{% endblock %}
+{% block content %}
+<div class="edit-student-container">
+  <div class="page-header">
+    <h2><i class="fa fa-user-edit"></i> Edit Student</h2>
+    <p>Update student information and details</p>
+  </div>
+
+  {% if error_message %}
+    <div class="alert alert-error">
+      <i class="fa fa-exclamation-circle"></i> {{ error_message }}
+    </div>
+  {% endif %}
+  
+  {% if success_message %}
+    <div class="alert alert-success">
+      <i class="fa fa-check-circle"></i> {{ success_message }}
+    </div>
+  {% endif %}
+
+  <form method="POST" class="student-form">
+    {% csrf_token %}
+    <div class="form-sections">
+      <!-- Basic Information -->
+      <div class="form-section">
+        <h3><i class="fa fa-info-circle"></i> Basic Information</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="first_name">First Name</label>
+            <input type="text" name="first_name" id="first_name" value="{{ student.first_name }}" required class="form-input">
+          </div>
+          <div class="form-group">
+            <label for="last_name">Last Name</label>
+            <input type="text" name="last_name" id="last_name" value="{{ student.last_name }}" required class="form-input">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" name="email" id="email" value="{{ student.email }}" required class="form-input">
+          </div>
+          <div class="form-group">
+            <label for="phone_number">Phone Number <span class="required">*</span></label>
+            <input type="tel" name="phone_number" id="phone_number" value="{{ student.phone_number }}" required class="form-input" placeholder="Student's mobile number">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="gmail">Gmail</label>
+            <input type="email" name="gmail" id="gmail" value="{{ student.gmail }}" class="form-input">
+          </div>
+          <div class="form-group">
+            <label for="department">Department</label>
+            <input type="text" name="department" id="department" value="{{ student.department }}" required class="form-input">
+          </div>
+        </div>
+      </div>
+
+      <!-- Academic Information -->
+      <div class="form-section">
+        <h3><i class="fa fa-graduation-cap"></i> Academic Information</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="roll_number">Roll Number</label>
+            <input type="text" name="roll_number" id="roll_number" value="{{ student.roll_number }}" class="form-input">
+          </div>
+          <div class="form-group">
+            <label for="academic_year">Academic Year</label>
+            <select name="academic_year" id="academic_year" class="form-input">
+              <option value="">Select Year</option>
+              <option value="1st Year" {% if student.academic_year == '1st Year' %}selected{% endif %}>1st Year</option>
+              <option value="2nd Year" {% if student.academic_year == '2nd Year' %}selected{% endif %}>2nd Year</option>
+              <option value="3rd Year" {% if student.academic_year == '3rd Year' %}selected{% endif %}>3rd Year</option>
+              <option value="4th Year" {% if student.academic_year == '4th Year' %}selected{% endif %}>4th Year</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hostel Information -->
+      <div class="form-section">
+        <h3><i class="fa fa-home"></i> Hostel Information</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="hostel_name">Hostel Name</label>
+            <select name="hostel_name" id="hostel_name" class="form-input">
+              <option value="">Select Hostel</option>
+              <option value="Diamond" {% if student.hostel_name == 'Diamond' %}selected{% endif %}>Diamond</option>
+              <option value="Blue Sapphire" {% if student.hostel_name == 'Blue Sapphire' %}selected{% endif %}>Blue Sapphire</option>
+              <option value="Emerald" {% if student.hostel_name == 'Emerald' %}selected{% endif %}>Emerald</option>
+              <option value="Pearl" {% if student.hostel_name == 'Pearl' %}selected{% endif %}>Pearl</option>
+              <option value="Ruby" {% if student.hostel_name == 'Ruby' %}selected{% endif %}>Ruby</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="room_number">Room Number</label>
+            <select name="room_number" id="room_number" class="form-input">
+              <option value="">Select Room</option>
+              {% for room in rooms %}
+                <option value="{{ room }}" {% if student.room_number == room %}selected{% endif %}>{{ room }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="floor_name">Floor</label>
+          <select name="floor_name" id="floor_name" class="form-input">
+            <option value="">Select Floor</option>
+            <option value="0" {% if student.floor_name == '0' %}selected{% endif %}>0</option>
+            <option value="1" {% if student.floor_name == '1' %}selected{% endif %}>1</option>
+            <option value="2" {% if student.floor_name == '2' %}selected{% endif %}>2</option>
+            <option value="3" {% if student.floor_name == '3' %}selected{% endif %}>3</option>
+            <option value="4" {% if student.floor_name == '4' %}selected{% endif %}>4</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Contact Information -->
+      <div class="form-section">
+        <h3><i class="fa fa-phone"></i> Contact Information</h3>
+        <div class="form-group">
+          <label for="parents_mobile">Parents Mobile Number <span class="required">*</span></label>
+          <input type="tel" name="parents_mobile" id="parents_mobile" value="{{ student.parents_mobile }}" required class="form-input" placeholder="Parent/Guardian mobile number">
+          <small class="form-hint">This number will receive SMS notifications for leave and gate pass requests</small>
+        </div>
+      </div>
+
+      <!-- Academic Relationships -->
+      <div class="form-section">
+        <h3><i class="fa fa-link"></i> Academic Relationships</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="advisor">Academic Advisor</label>
+            <select name="advisor" id="advisor" class="form-input">
+              <option value="">Select Advisor</option>
+              {% for advisor in advisors %}
+                <option value="{{ advisor.id }}" {% if student.advisor.id == advisor.id %}selected{% endif %}>{{ advisor.get_full_name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="hod">Head of Department</label>
+            <select name="hod" id="hod" class="form-input">
+              <option value="">Select HOD</option>
+              {% for hod in hods %}
+                <option value="{{ hod.id }}" {% if student.hod.id == hod.id %}selected{% endif %}>{{ hod.get_full_name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="warden">Warden</label>
+          <select name="warden" id="warden" class="form-input">
+            <option value="">Select Warden</option>
+            {% for warden in wardens %}
+              <option value="{{ warden.id }}" {% if student.warden.id == warden.id %}selected{% endif %}>{{ warden.get_full_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">
+        <i class="fa fa-save"></i> Update Student
+      </button>
+      <a href="{% url 'view_students' %}" class="btn btn-secondary">
+        <i class="fa fa-arrow-left"></i> Back to Students
+      </a>
+    </div>
+  </form>
+</div>
+
+<style>
+.edit-student-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.page-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.page-header h2 {
+  color: #00d4ff;
+  margin-bottom: 10px;
+  font-size: 2.5rem;
+}
+
+.page-header p {
+  color: #bfefff;
+  opacity: 0.8;
+  font-size: 1.1rem;
+}
+
+.student-form {
+  background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));
+  border: 1px solid rgba(0,212,255,.18);
+  border-radius: 16px;
+  padding: 30px;
+}
+
+.form-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.form-section {
+  background: rgba(0,212,255,.05);
+  border: 1px solid rgba(0,212,255,.1);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.form-section h3 {
+  color: #00d4ff;
+  margin-bottom: 20px;
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-group label {
+  color: #bfefff;
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.form-input {
+  background: rgba(255,255,255,.1);
+  border: 1px solid rgba(0,212,255,.3);
+  border-radius: 8px;
+  padding: 12px 16px;
+  color: #e8f7ff;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: #00d4ff;
+  box-shadow: 0 0 0 3px rgba(0,212,255,.2);
+  background: rgba(255,255,255,.15);
+}
+
+.form-input::placeholder {
+  color: rgba(232,247,255,.5);
+}
+
+.form-hint {
+  color: rgba(191,239,255,.6);
+  font-size: 0.8rem;
+  margin-top: 4px;
+}
+
+.form-actions {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(0,212,255,.2);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #00d4ff, #0099cc);
+  color: white;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0,212,255,.3);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: #bfefff;
+  border: 1px solid rgba(0,212,255,.5);
+}
+
+.btn-secondary:hover {
+  background: rgba(0,212,255,.1);
+  transform: translateY(-2px);
+}
+
+.alert {
+  padding: 15px 20px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+}
+
+.alert-error {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #ef4444;
+}
+
+.alert-success {
+  background: rgba(34, 197, 94, 0.1);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  color: #22c55e;
+}
+
+@media (max-width: 768px) {
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+  
+  .form-actions {
+    flex-direction: column;
+  }
+}
+</style>
+{% endblock %}

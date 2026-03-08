@@ -1,0 +1,394 @@
+{% extends 'base.html' %}
+{% block title %}Students{% endblock %}
+{% block content %}
+<div class="students-container">
+  <div class="page-header">
+    <h2><i class="fa fa-users"></i> Students</h2>
+    <p>Manage students in your department/hostel</p>
+  </div>
+
+  {% if messages %}
+  <div class="alert-stack">
+    {% for message in messages %}
+      <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %}">
+        {% if message.tags == 'success' %}
+          <i class="fa fa-check-circle"></i>
+        {% elif message.tags == 'error' %}
+          <i class="fa fa-exclamation-circle"></i>
+        {% else %}
+          <i class="fa fa-info-circle"></i>
+        {% endif %}
+        {{ message }}
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="page-actions">
+    <a href="{% url 'add_student' %}" class="btn btn-primary">
+      <i class="fa fa-user-plus"></i> Add New Student
+    </a>
+  </div>
+
+  {% if students %}
+    <div class="students-grid">
+      {% for student in students %}
+        <div class="student-card">
+          <div class="student-avatar">
+            {% if student.profile_image %}
+              <img src="{{ student.profile_image.url }}" alt="{{ student.get_full_name }}">
+            {% else %}
+              <div class="no-avatar">
+                <i class="fa fa-user"></i>
+              </div>
+            {% endif %}
+          </div>
+          <div class="student-info">
+            <h3>{{ student.get_full_name }}</h3>
+            <p class="student-role">{{ student.role|title }}</p>
+            <div class="student-details">
+              {% if student.roll_number %}
+                <div class="detail-item">
+                  <i class="fa fa-id-card"></i>
+                  <span>{{ student.roll_number }}</span>
+                </div>
+              {% endif %}
+              {% if student.department %}
+                <div class="detail-item">
+                  <i class="fa fa-building"></i>
+                  <span>{{ student.department }}</span>
+                </div>
+              {% endif %}
+              {% if student.academic_year %}
+                <div class="detail-item">
+                  <i class="fa fa-graduation-cap"></i>
+                  <span>{{ student.academic_year }}</span>
+                </div>
+              {% endif %}
+              {% if student.hostel_name %}
+                <div class="detail-item">
+                  <i class="fa fa-home"></i>
+                  <span>{{ student.hostel_name }}</span>
+                </div>
+              {% endif %}
+              {% if student.room_number %}
+                <div class="detail-item">
+                  <i class="fa fa-door-open"></i>
+                  <span>Room {{ student.room_number }}</span>
+                </div>
+              {% endif %}
+              {% if student.phone_number %}
+                <div class="detail-item">
+                  <i class="fa fa-phone"></i>
+                  <span>{{ student.phone_number }}</span>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="student-actions">
+            <a href="{% url 'edit_student' student.id %}" class="btn btn-sm btn-primary">
+              <i class="fa fa-edit"></i> Edit
+            </a>
+            <a href="mailto:{{ student.email|default:student.gmail }}" class="btn btn-sm btn-outline">
+              <i class="fa fa-envelope"></i> Email
+            </a>
+            {% if student.phone_number %}
+              <a href="tel:{{ student.phone_number }}" class="btn btn-sm btn-outline">
+                <i class="fa fa-phone"></i> Call
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <i class="fa fa-users"></i>
+      <h3>No Students Found</h3>
+      <p>You don't have any students assigned to you yet.</p>
+      <a href="{% url 'add_student' %}" class="btn btn-primary">
+        <i class="fa fa-user-plus"></i> Add Your First Student
+      </a>
+    </div>
+  {% endif %}
+
+  <div class="page-footer">
+    <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+      <i class="fa fa-arrow-left"></i> Back to Dashboard
+    </a>
+  </div>
+</div>
+
+<style>
+.students-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.page-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.page-header h2 {
+  color: #00d4ff;
+  margin-bottom: 10px;
+  font-size: 2.5rem;
+}
+
+.page-header p {
+  color: #bfefff;
+  opacity: 0.8;
+  font-size: 1.1rem;
+}
+
+.page-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 30px;
+}
+
+.students-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.student-card {
+  background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));
+  border: 1px solid rgba(0,212,255,.18);
+  border-radius: 16px;
+  padding: 25px;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.student-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 30px rgba(0,212,255,.15);
+  border-color: rgba(0,212,255,.3);
+}
+
+.student-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #00d4ff, #0099cc);
+}
+
+.student-avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  overflow: hidden;
+  margin: 0 auto 20px;
+  border: 3px solid rgba(0,212,255,.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.student-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.no-avatar {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,212,255,.1);
+  color: rgba(0,212,255,.5);
+  font-size: 2rem;
+}
+
+.student-info {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.student-info h3 {
+  color: #e8f7ff;
+  margin: 0 0 5px 0;
+  font-size: 1.3rem;
+}
+
+.student-role {
+  color: #00d4ff;
+  margin: 0 0 15px 0;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.student-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.detail-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #bfefff;
+  font-size: 0.9rem;
+}
+
+.detail-item i {
+  color: #00d4ff;
+  width: 16px;
+  text-align: center;
+}
+
+.student-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  padding-top: 15px;
+  border-top: 1px solid rgba(0,212,255,.2);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  border: none;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #00d4ff, #0099cc);
+  color: white;
+  padding: 12px 24px;
+  font-size: 1rem;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0,212,255,.3);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: #bfefff;
+  border: 1px solid rgba(0,212,255,.5);
+  padding: 12px 24px;
+  font-size: 1rem;
+}
+
+.btn-secondary:hover {
+  background: rgba(0,212,255,.1);
+  transform: translateY(-2px);
+}
+
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 0.8rem;
+}
+
+.btn-outline {
+  background: transparent;
+  color: #bfefff;
+  border: 1px solid rgba(0,212,255,.5);
+}
+
+.btn-outline:hover {
+  background: rgba(0,212,255,.1);
+  transform: translateY(-2px);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: rgba(191,239,255,.6);
+}
+
+.empty-state i {
+  font-size: 4rem;
+  margin-bottom: 20px;
+  color: rgba(0,212,255,.3);
+}
+
+.empty-state h3 {
+  color: #9fe6ff;
+  margin-bottom: 10px;
+  font-size: 1.5rem;
+}
+
+.empty-state p {
+  margin: 0 0 20px 0;
+  font-size: 1rem;
+}
+
+.page-footer {
+  text-align: center;
+  padding-top: 20px;
+  border-top: 1px solid rgba(0,212,255,.2);
+}
+
+.alert-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.alert {
+  padding: 14px 16px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+}
+
+.alert-success {
+  background: rgba(34, 197, 94, 0.12);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  color: #22c55e;
+}
+
+.alert-error {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #ef4444;
+}
+
+.alert-info {
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  color: #60a5fa;
+}
+
+@media (max-width: 768px) {
+  .students-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .student-actions {
+    flex-direction: column;
+  }
+
+  .page-actions {
+    justify-content: center;
+  }
+}
+</style>
+{% endblock %}

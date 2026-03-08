@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HMS Login Portal</title>
+  <link rel="stylesheet" href="/static/login/login.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+
+  <div class="container">
+    <div class="form-box">
+        <h2 class="glow-text">LOGIN TO HMS</h2>
+        {% if error %}<p style="color:#ff6b6b;text-align:center">{{ error }}</p>{% endif %}
+        <form method="POST">
+            {% csrf_token %}
+            <div class="input-group">
+                <label for="role" aria-placeholder="sELECT ROLE"></label>
+                <select name="role" id="role" class="input-field" value="">
+                    <option value="" selected>-- Select Role (Optional) --</option>
+                    <option value="student">Student</option>
+                    <option value="advisor">Advisor</option>
+                    <option value="hod">HOD</option>
+                    <option value="warden">Warden</option>
+                    <option value="admin">Admin</option>
+                </select>
+                <div class="glow-line"></div>
+            </div>
+                <h3 style="color :aqua">Email / Reg No</h3>
+            <div class="input-group">
+                <label for="email" aria-placeholder="Email / Reg No"></label>
+                <input type="text" name="email" id="email" required class="input-field">
+                <div class="glow-line"></div>
+            </div>
+              <h3 style="color :aqua">password</h3>
+            <div class="input-group password-group">
+                <label for="password" aria-placeholder="Password"></label>
+                <input type="password" name="password" id="password" required class="input-field">
+                <i class="fas fa-eye password-toggle" id="togglePassword"></i>
+                <div class="glow-line"></div>
+            </div>
+
+            <button type="submit" class="login-btn">
+                <span>SIGN IN</span>
+                <div class="btn-glow"></div>
+            </button>
+            
+            <div class="forgot-password">
+                <a href="{% url 'forgot_password' %}" class="forgot-link">
+                    <i class="fa fa-key"></i> Forgot Password?
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const togglePassword = document.querySelector('#togglePassword');
+        const password = document.querySelector('#password');
+        togglePassword.addEventListener('click', function () {
+            const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+            password.setAttribute('type', type);
+            this.classList.toggle('fa-eye-slash');
+        });
+
+        const selectRole = document.querySelector('#role');
+        selectRole.addEventListener('change', function() {
+            if (this.value !== "") {
+                this.classList.add('has-value');
+            } else {
+                this.classList.remove('has-value');
+            }
+        });
+    });
+  </script>
+</body>
+</html>
